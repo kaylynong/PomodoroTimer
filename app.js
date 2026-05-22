@@ -119,8 +119,15 @@ function runTimerTick() {
 }
 
 function startTimer() {
-  if (state.isRunning || state.intervalId) {
+  if (state.isRunning || state.intervalId !== null) {
     return;
+  }
+
+  // Ensure AudioContext is resumed on this user gesture so sounds can play later
+  try {
+    getSoundContext().resume().catch(() => {});
+  } catch (e) {
+    // no-op
   }
 
   state.isRunning = true;
@@ -139,8 +146,15 @@ function pauseTimer() {
 }
 
 function resumeTimer() {
-  if (state.isRunning || state.intervalId) {
+  if (state.isRunning || state.intervalId !== null) {
     return;
+  }
+
+  // Ensure AudioContext is resumed on this user gesture as well
+  try {
+    getSoundContext().resume().catch(() => {});
+  } catch (e) {
+    // no-op
   }
 
   startTimer();
@@ -163,6 +177,16 @@ function transitionSession() {
     state.sessionCount += 1;
     saveSessionCount();
     updateSessionCount();
+    // Visual and screen-reader announcement for completed work session
+    try {
+      const root = document.documentElement;
+      root.classList.add('session-complete');
+      setTimeout(() => root.classList.remove('session-complete'), 1000);
+      const sr = document.getElementById('srAnnounce');
+      if (sr) sr.textContent = 'Work session completed.';
+    } catch (e) {
+      // no-op
+    }
   } else {
     state.sessionType = 'work';
     state.totalTime = 25 * 60;
@@ -240,3 +264,26 @@ function init() {
 window.addEventListener('DOMContentLoaded', init);
 
 export { state, formatTime, startTimer, pauseTimer, resumeTimer, resetTimer, transitionSession, updateDisplay };
+
+// Test helpers (exposed for automated verification only)
+if (typeof window !== 'undefined') {
+  window.__testHelpers = {
+    triggerTransition: () => {
+      try {
+        transitionSession();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
+    setTimeRemaining: (s) => {
+      try {
+        state.timeRemaining = Number(s) || 0;
+        updateDisplay();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+  };
+}

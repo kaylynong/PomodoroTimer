@@ -1,0 +1,12 @@
+- generic [ref=e2]:
+  - heading "P O M O D O R O Kaylyn" [level=1] [ref=e3]
+  - generic [ref=e4]:
+    - generic [ref=e5]: Work
+    - img [ref=e6]
+    - generic [ref=e8]: 25:00
+  - generic [ref=e9]:
+    - button "Start" [ref=e10] [cursor=pointer]
+    - button "Pause" [disabled] [ref=e11]
+    - button "Resume" [disabled] [ref=e12]
+    - button "Reset" [ref=e13] [cursor=pointer]
+  - paragraph [ref=e15]: "Sessions completed: 0"
